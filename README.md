@@ -1,215 +1,157 @@
-# 🛒 Shopee Reviews Scraper Ultimate
+# 🛒 Shopee Reviews Scraper Ultimate (All-in-One)
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python)
 ![Shopee](https://img.shields.io/badge/Target-Shopee-orange?style=for-the-badge&logo=shopee)
 ![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)
 
-**Shopee Reviews Scraper Ultimate** adalah tool otomatis berbasis Python untuk mengambil data ulasan pembeli dari toko Shopee menggunakan **Internal API** (tanpa Selenium / browser automation).
-
-Script ini dirancang agar:
-
-- ⚡ Cepat  
-- 🧠 Cerdas  
-- 🔁 Bisa melanjutkan proses otomatis  
-- 🛡️ Lebih aman dari block  
+Tool Python otomatis untuk mengumpulkan ulasan pembeli dari Shopee menggunakan **Internal API**. Script ini dirancang dalam satu file (`main.py`) untuk kemudahan penggunaan tanpa ribet.
 
 ---
 
 ## ✨ Fitur Utama
 
-### ✅ Tanpa Browser (Headless)
-Menggunakan HTTP request langsung ke API internal Shopee, sehingga:
-- Tidak perlu Chrome / Firefox
-- Lebih ringan
-- Lebih cepat
-- Lebih stabil
+✅ **Smart Filtering:** Otomatis melewati (skip) ulasan yang hanya berisi rating tanpa teks komentar.  
+✅ **Auto-Resume:** Cerdas mendeteksi jumlah baris di CSV dan melanjutkan scraping tanpa duplikasi data.  
+✅ **Clean Data:** Menghapus karakter baris baru (*newline*) agar file CSV tetap rapi dan mudah diolah.  
+✅ **Retry Mechanism:** Mencoba ulang otomatis jika koneksi terputus atau terkena limit server.
 
 ---
 
-### ✅ Smart Filtering
-- Otomatis melewati rating yang hanya berisi bintang tanpa komentar
-- Hanya menyimpan ulasan yang memiliki teks
+## 🚀 Cara Penggunaan
 
----
+### 1️⃣ Persiapan Environment
 
-### ✅ Data Cleaning
-- Menghapus karakter newline (`\n`)
-- Membersihkan komentar agar format CSV tetap rapi
-- Mencegah error parsing
+Pastikan Python sudah terinstall di komputer kamu.
 
----
-
-### ✅ Auto Resume System
-Script akan:
-1. Mengecek file CSV
-2. Menghitung jumlah data yang sudah ada
-3. Melanjutkan dari offset terakhir  
-
-Tidak akan mulai dari nol jika file sudah berisi data.
-
----
-
-### ✅ Anti-Block Mechanism
-- Rate limiting (delay antar request)
-- Rotasi User-Agent
-- Request bertahap sesuai batas aman
-
----
-
-### ✅ Konversi Timestamp
-Timestamp server otomatis dikonversi ke format:
-
-```
-YYYY-MM-DD HH:MM:SS
-```
-
----
-
-# 📂 Struktur Data Output
-
-Data disimpan dalam file `.csv` dengan struktur berikut:
-
-| Username        | Rating (⭐) | Tanggal               | Nama Produk             | Komentar |
-|-----------------|------------|-----------------------|--------------------------|----------|
-| budi_santoso    | 5          | 2023-10-25 14:30:00   | Casio G-Shock GA-2100    | Barang original, pengiriman cepat mantap! |
-| siti_aminah     | 4          | 2023-10-24 09:15:00   | Casio Vintage A168       | Bagus sih tapi box agak penyok dikit. |
-
----
-
-# 🚀 Cara Penggunaan
-
-## 1️⃣ Persiapan Lingkungan
-
-Pastikan Python sudah terinstall.
-
-Cek versi:
-
-```bash
-python --version
-```
-
-Minimal Python 3.8+
-
----
-
-## 2️⃣ Install Dependencies
-
-Buat file `requirements.txt`:
-
-```
-requests>=2.31.0
-pytz>=2023.3
-urllib3>=2.0.0
-```
-
-Install dengan:
+Install library yang diperlukan:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 3️⃣ Konfigurasi Script
-
-Buka file:
+Isi file `requirements.txt`:
 
 ```
-shopee_scraper.py
+requests>=2.32.3
+pytz>=2025.1
+urllib3>=2.6.3
+pandas>=2.2.3
+openpyxl>=3.1.0
 ```
-
-Edit bagian konfigurasi:
-
-```python
-CONFIG = {
-    "SHOP_ID": 287203523,
-    "OUTPUT_FILE": "data_ulasan.csv",
-    "BATCH_SIZE": 50,
-    "RATE_LIMIT": 2.0,
-    "TARGET_RECORDS": 1000
-}
-```
-
-### 📌 Penjelasan Konfigurasi
-
-| Parameter | Fungsi |
-|------------|--------|
-| SHOP_ID | ID toko target |
-| OUTPUT_FILE | Nama file output CSV |
-| BATCH_SIZE | Jumlah data per request (maksimal 50) |
-| RATE_LIMIT | Delay antar request (detik) |
-| TARGET_RECORDS | Jumlah total ulasan yang ingin diambil |
 
 ---
 
-### 💡 Cara Mendapatkan SHOP_ID
+### 2️⃣ Cara Mendapatkan Shop ID (ID Toko)
 
-1. Buka halaman toko Shopee via desktop
-2. Lihat URL
+Mendapatkan Shop ID sangat mudah melalui URL browser:
+
+1. Buka salah satu produk dari toko target di Shopee.
+2. Perhatikan alamat URL di bagian atas browser.
+
+Format URL:
+
+```
+shopee.co.id/Nama-Produk-i.[SHOP_ID].[ITEM_ID]
+```
+
+Shop ID adalah kumpulan angka setelah `i.` dan sebelum titik kedua.
 
 Contoh:
 
 ```
-https://shopee.co.id/shop/287203523/search
+https://shopee.co.id/Sarung-Batik-Eksklusif-i.376429801.8011333939
 ```
 
-Maka `SHOP_ID` adalah:
+Maka:
 
 ```
-287203523
+Shop ID  : 376429801
+Item ID  : 8011333939 (abaikan bagian ini)
 ```
 
 ---
 
-## 4️⃣ Jalankan Script
+### 3️⃣ Konfigurasi Program
+
+Buka file `main.py` dan edit bagian `CONFIG` di bagian atas:
+
+```python
+CONFIG = {
+    "SHOP_ID": 376429801,
+    "OUTPUT_FILE": "ratings_shopee.csv",
+    "BATCH_SIZE": 50,
+    "RATE_LIMIT": 2.0,
+    "TARGET_RECORDS": 500
+}
+```
+
+#### 📌 Penjelasan Konfigurasi
+
+| Parameter | Fungsi |
+|------------|--------|
+| SHOP_ID | ID toko target |
+| OUTPUT_FILE | Nama file hasil scraping |
+| BATCH_SIZE | Jumlah data per request (maks 50) |
+| RATE_LIMIT | Delay antar request (detik) |
+| TARGET_RECORDS | Jumlah ulasan yang ingin diambil |
+
+---
+
+### 4️⃣ Jalankan Scraper
+
+Gunakan perintah berikut di terminal / CMD:
 
 ```bash
-python shopee_scraper.py
+python main.py
 ```
 
-Terminal akan menampilkan progress secara real-time.
+Script akan berjalan otomatis hingga target ulasan tercapai.
 
 ---
 
-# ⚙️ Cara Kerja Script
+## ⚙️ Cara Kerja Script
 
-Proses scraping berjalan dalam loop:
+1. **Inisialisasi**  
+   Script mengecek apakah file `ratings_shopee.csv` sudah ada untuk menentukan progress terakhir.
 
-1. 📄 Mengecek file CSV
-2. 🔍 Mengirim request ke endpoint `get_ratings`
-3. 🧹 Memfilter rating kosong
-4. 🧩 Parsing data penting:
-   - Username
-   - Rating
-   - Timestamp
-   - Nama Produk
-   - Komentar
-5. 💾 Menyimpan ke CSV (append mode)
-6. ⏳ Delay sesuai RATE_LIMIT
-7. 🔁 Ulangi sampai target tercapai
+2. **Fetching**  
+   Mengambil data ulasan secara bertahap (batch) melalui API Shopee.
 
----
+3. **Validation**  
+   Memeriksa apakah ulasan memiliki teks komentar. Jika kosong, ulasan akan di-skip.
 
-# 🛡️ Disclaimer
+4. **Saving**  
+   Menyimpan ulasan valid secara otomatis ke file CSV.
 
-Program ini dibuat untuk:
-
-- Edukasi
-- Analisis data pribadi
-- Research
-
-Gunakan secara bijak dan etis.
-
-Jangan melakukan spam request berlebihan yang dapat:
-- Membebani server
-- Menyebabkan IP diblokir
-- Mengakibatkan pembatasan akses akun
-
-Penulis tidak bertanggung jawab atas penyalahgunaan script.
+5. **Looping**  
+   Proses berulang sampai jumlah ulasan sesuai `TARGET_RECORDS` tercapai.
 
 ---
 
-# ❤️ Dibuat dengan Python
+## 📂 Struktur Output CSV
+
+| Username | Rating | Tanggal | Produk | Komentar |
+|----------|--------|----------|---------|-----------|
+| user123  | 5 | 2025-02-01 13:45:22 | Sarung Batik Eksklusif | Barang bagus dan pengiriman cepat |
+| user456  | 4 | 2025-02-02 09:12:10 | Sarung Batik Eksklusif | Kualitas oke tapi packaging kurang |
+
+---
+
+## ⚠️ Disclaimer
+
+Script ini dibuat untuk tujuan:
+
+- Pembelajaran
+- Eksperimen API
+- Riset data pribadi
+
+Gunakan secara bijak dan hindari melakukan request berlebihan dalam waktu singkat agar tidak membebani server pihak ketiga.
+
+Penulis tidak bertanggung jawab atas penyalahgunaan script atau pemblokiran IP/akun.
+
+---
+
+## ❤️ Dibuat dengan Python
 
 <p align="center">
   Dibuat dengan ❤️ menggunakan Python
