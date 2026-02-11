@@ -43,8 +43,6 @@ openpyxl>=3.1.0
 
 ### 2️⃣ Cara Mendapatkan Shop ID (ID Toko)
 
-Mendapatkan Shop ID sangat mudah melalui URL browser:
-
 1. Buka salah satu produk dari toko target di Shopee.
 2. Perhatikan alamat URL di bagian atas browser.
 
@@ -53,8 +51,6 @@ Format URL:
 ```
 shopee.co.id/Nama-Produk-i.[SHOP_ID].[ITEM_ID]
 ```
-
-Shop ID adalah kumpulan angka setelah `i.` dan sebelum titik kedua.
 
 Contoh:
 
@@ -73,7 +69,7 @@ Item ID  : 8011333939 (abaikan bagian ini)
 
 ### 3️⃣ Konfigurasi Program
 
-Buka file `main.py` dan edit bagian `CONFIG` di bagian atas:
+Buka file `main.py` dan edit bagian `CONFIG`:
 
 ```python
 CONFIG = {
@@ -99,8 +95,6 @@ CONFIG = {
 
 ### 4️⃣ Jalankan Scraper
 
-Gunakan perintah berikut di terminal / CMD:
-
 ```bash
 python main.py
 ```
@@ -112,19 +106,31 @@ Script akan berjalan otomatis hingga target ulasan tercapai.
 ## ⚙️ Cara Kerja Script
 
 1. **Inisialisasi**  
-   Script mengecek apakah file `ratings_shopee.csv` sudah ada untuk menentukan progress terakhir.
+   Mengecek apakah file `ratings_shopee.csv` sudah ada untuk menentukan progress terakhir.
 
 2. **Fetching**  
-   Mengambil data ulasan secara bertahap (batch) melalui API Shopee.
+   Mengambil data ulasan secara bertahap melalui API Shopee.
 
 3. **Validation**  
    Memeriksa apakah ulasan memiliki teks komentar. Jika kosong, ulasan akan di-skip.
 
 4. **Saving**  
-   Menyimpan ulasan valid secara otomatis ke file CSV.
+   Menyimpan ulasan valid ke file CSV.
 
 5. **Looping**  
    Proses berulang sampai jumlah ulasan sesuai `TARGET_RECORDS` tercapai.
+
+---
+
+## 📝 NOTE
+
+Jika jumlah data yang didapat sudah **melebihi atau dirasa cukup dari TARGET_RECORDS**, kamu boleh menghentikan program secara manual dengan menekan:
+
+```
+CTRL + C
+```
+
+Menghentikan dengan `CTRL + C` aman dilakukan karena data sudah tersimpan secara bertahap (append) ke file CSV.
 
 ---
 
